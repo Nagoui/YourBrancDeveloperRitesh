@@ -1,0 +1,1584 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MAPS Developers — Architecture, Construction & Interiors</title>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- Three.js CDN -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+  <style>
+    :root {
+      --bg-cream: #F4EFE6;
+      --bg-cream-light: #FAF8F4;
+      --bg-dark: #191817;
+      --bg-dark-card: #21201E;
+      --text-dark: #22211E;
+      --text-muted: #5A5751;
+      --text-light: #F3EFEA;
+      --text-light-muted: #A39E95;
+      --accent-red: #A83226;
+      --border-light: rgba(34, 33, 30, 0.12);
+      --border-dark: rgba(243, 239, 234, 0.12);
+      --font-main: 'Plus Jakarta Sans', sans-serif;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: var(--font-main);
+      background-color: var(--bg-cream);
+      color: var(--text-dark);
+      overflow-x: hidden;
+    }
+
+    /* ================= FIXED 3D CANVAS ================= */
+    #bg-3d-canvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    /* ================= NAVBAR ================= */
+    header {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      z-index: 1000;
+      background: rgba(244, 239, 230, 0.9);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border-light);
+    }
+
+    .nav-container {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 0 32px;
+      height: 76px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+    }
+
+    .brand-icon {
+      width: 34px;
+      height: 34px;
+      background: var(--accent-red);
+      color: #fff;
+      font-weight: 800;
+      font-size: 1.2rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 3px;
+    }
+
+    .brand-text {
+      line-height: 1.1;
+    }
+
+    .brand-text strong {
+      display: block;
+      font-size: 1.1rem;
+      font-weight: 800;
+      color: var(--accent-red);
+      letter-spacing: 0.5px;
+    }
+
+    .brand-text span {
+      display: inline-block;
+      background: var(--accent-red);
+      color: #fff;
+      font-size: 0.55rem;
+      font-weight: 700;
+      letter-spacing: 2px;
+      padding: 1px 5px;
+      text-transform: uppercase;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 32px;
+      list-style: none;
+    }
+
+    .nav-links a {
+      text-decoration: none;
+      color: var(--text-dark);
+      font-size: 0.76rem;
+      font-weight: 600;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      transition: color 0.25s;
+    }
+
+    .nav-links a:hover {
+      color: var(--accent-red);
+    }
+
+    .btn-inquire {
+      border: 1.5px solid var(--text-dark);
+      padding: 10px 22px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      text-decoration: none;
+      color: var(--text-dark);
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.25s;
+    }
+
+    .btn-inquire:hover {
+      background: var(--text-dark);
+      color: #fff;
+    }
+
+    /* ================= FOREGROUND WRAPPER ================= */
+    .scroll-content-wrapper {
+      position: relative;
+      z-index: 2;
+    }
+
+    .eyebrow {
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: var(--accent-red);
+      margin-bottom: 14px;
+      display: block;
+    }
+
+    /* ================= 1. HERO & FLOATING GLASS CARD ================= */
+    .hero-section {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 100px 24px 60px;
+    }
+
+    .hero-content {
+      max-width: 860px;
+    }
+
+    .hero-title {
+      font-size: clamp(2.8rem, 6.2vw, 5.2rem);
+      font-weight: 800;
+      line-height: 1.05;
+      color: var(--text-dark);
+      letter-spacing: -1.5px;
+      margin-bottom: 24px;
+    }
+
+    .hero-title span {
+      display: block;
+      color: var(--accent-red);
+    }
+
+    .hero-subtitle {
+      font-size: 1.05rem;
+      line-height: 1.65;
+      color: var(--text-muted);
+      max-width: 600px;
+      margin: 0 auto 36px;
+      font-weight: 500;
+    }
+
+    .hero-actions {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+
+    .btn-dark {
+      background: var(--text-dark);
+      color: #fff;
+      padding: 16px 32px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      letter-spacing: 1.8px;
+      text-transform: uppercase;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      transition: transform 0.25s, background 0.25s;
+    }
+
+    .btn-dark:hover {
+      background: var(--accent-red);
+      transform: translateY(-2px);
+    }
+
+    .btn-light {
+      background: rgba(255, 255, 255, 0.75);
+      backdrop-filter: blur(6px);
+      border: 1.5px solid var(--text-dark);
+      color: var(--text-dark);
+      padding: 16px 32px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      letter-spacing: 1.8px;
+      text-transform: uppercase;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      transition: all 0.25s;
+    }
+
+    .btn-light:hover {
+      background: var(--text-dark);
+      color: #fff;
+    }
+
+    .about-glass-stage {
+      min-height: 105vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 40px 24px 120px;
+    }
+
+    .glass-card {
+      width: 100%;
+      max-width: 640px;
+      background: rgba(248, 246, 242, 0.8);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.7);
+      border-radius: 12px;
+      padding: 48px 44px;
+      box-shadow: 0 24px 60px rgba(20, 19, 17, 0.08);
+    }
+
+    .glass-card h2 {
+      font-size: clamp(2rem, 3.5vw, 2.75rem);
+      font-weight: 800;
+      line-height: 1.12;
+      margin-bottom: 20px;
+    }
+
+    .glass-card h2 span {
+      display: block;
+      color: var(--accent-red);
+    }
+
+    .glass-card p {
+      font-size: 0.96rem;
+      line-height: 1.7;
+      color: var(--text-muted);
+      margin-bottom: 26px;
+    }
+
+    .glass-list {
+      list-style: none;
+      display: grid;
+      gap: 13px;
+    }
+
+    .glass-list li {
+      font-size: 0.92rem;
+      font-weight: 500;
+      padding-left: 20px;
+      position: relative;
+    }
+
+    .glass-list li::before {
+      content: "•";
+      color: var(--accent-red);
+      font-size: 1.2rem;
+      position: absolute;
+      left: 0;
+      top: -2px;
+    }
+
+    /* ================= 2. BUILT ACROSS SECTORS (AUTO-SCROLL CAROUSELS) ================= */
+    .work-section {
+      background: var(--bg-cream);
+      padding: 110px 0 90px;
+      border-top: 1px solid var(--border-light);
+    }
+
+    .container {
+      max-width: 1260px;
+      margin: 0 auto;
+      padding: 0 32px;
+    }
+
+    .section-title-lg {
+      font-size: clamp(2.2rem, 4vw, 3.2rem);
+      font-weight: 800;
+      letter-spacing: -1px;
+      margin-bottom: 14px;
+    }
+
+    .section-title-lg span {
+      color: var(--accent-red);
+    }
+
+    .section-desc {
+      color: var(--text-muted);
+      max-width: 560px;
+      font-size: 0.96rem;
+      line-height: 1.65;
+      margin-bottom: 60px;
+    }
+
+    .sector-block {
+      margin-bottom: 72px;
+    }
+
+    .sector-header {
+      margin-bottom: 24px;
+    }
+
+    .sector-sub-eyebrow {
+      font-size: 0.65rem;
+      font-weight: 700;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    .sector-header h3 {
+      font-size: 1.55rem;
+      font-weight: 800;
+      margin-bottom: 6px;
+    }
+
+    .sector-header p {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      max-width: 640px;
+    }
+
+    /* Carousel Wrapper & Controls */
+    .carousel-wrapper {
+      position: relative;
+      width: 100%;
+    }
+
+    .carousel-track {
+      display: flex;
+      gap: 22px;
+      overflow-x: auto;
+      padding: 10px 32px 24px;
+      scrollbar-width: none; /* Firefox */
+      -ms-overflow-style: none;
+    }
+
+    .carousel-track::-webkit-scrollbar {
+      display: none; /* Chrome/Safari */
+    }
+
+    .carousel-arrow {
+      position: absolute;
+      top: 115px;
+      z-index: 10;
+      width: 38px;
+      height: 38px;
+      background: rgba(255, 255, 255, 0.92);
+      border: 1px solid var(--border-light);
+      color: var(--text-dark);
+      font-size: 1rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.1);
+      transition: all 0.2s;
+    }
+
+    .carousel-arrow:hover {
+      background: var(--text-dark);
+      color: #fff;
+    }
+
+    .carousel-arrow.prev { left: 14px; }
+    .carousel-arrow.next { right: 14px; }
+
+    /* Individual Project Card inside Carousel */
+    .slide-card {
+      flex: 0 0 320px;
+      transition: transform 0.35s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+      cursor: pointer;
+    }
+
+    /* Halka sa size bada ho jayega hover par */
+    .slide-card:hover {
+      transform: scale(1.045);
+      z-index: 5;
+    }
+
+    .slide-img-box {
+      position: relative;
+      height: 245px;
+      width: 100%;
+      overflow: hidden;
+      background: #DDD6C9;
+      margin-bottom: 12px;
+    }
+
+    .slide-img-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.5s ease;
+    }
+
+    .slide-card:hover .slide-img-box img {
+      transform: scale(1.03);
+    }
+
+    .img-badge-num {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      background: rgba(25, 24, 23, 0.82);
+      color: #fff;
+      font-size: 0.68rem;
+      font-weight: 700;
+      padding: 3px 7px;
+      border-radius: 2px;
+    }
+
+    .view-project-overlay {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      padding: 28px 14px 12px;
+      background: linear-gradient(to top, rgba(20, 19, 17, 0.85), transparent);
+      color: #fff;
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      opacity: 0;
+      transition: opacity 0.3s ease;
+    }
+
+    .slide-card:hover .view-project-overlay {
+      opacity: 1;
+    }
+
+    .slide-card h4 {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--text-dark);
+      transition: color 0.25s;
+      margin-bottom: 3px;
+    }
+
+    .slide-card:hover h4 {
+      color: var(--accent-red);
+    }
+
+    .slide-card span.loc {
+      font-size: 0.68rem;
+      font-weight: 600;
+      letter-spacing: 1.2px;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      display: block;
+    }
+
+    /* ================= 3. DARK SECTIONS (FOUNDER, SERVICES, PRICING) ================= */
+    .dark-wrapper {
+      background: var(--bg-dark);
+      color: var(--text-light);
+    }
+
+    /* Meet the Founder */
+    .founder-section {
+      padding: 110px 0;
+      border-bottom: 1px solid var(--border-dark);
+    }
+
+    .founder-grid {
+      display: grid;
+      grid-template-columns: 320px 1fr;
+      gap: 64px;
+      align-items: center;
+      max-width: 1040px;
+      margin: 0 auto;
+    }
+
+    .founder-photo-frame {
+      position: relative;
+      padding: 10px;
+      border: 1px solid rgba(168, 50, 38, 0.45);
+    }
+
+    .founder-photo-frame img {
+      width: 100%;
+      height: 360px;
+      object-fit: cover;
+      display: block;
+    }
+
+    .founder-info h2 {
+      font-size: 2.35rem;
+      font-weight: 800;
+      margin-bottom: 6px;
+    }
+
+    .founder-role {
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 1.8px;
+      text-transform: uppercase;
+      color: var(--text-light-muted);
+      margin-bottom: 24px;
+      display: block;
+    }
+
+    .founder-info p {
+      color: var(--text-light-muted);
+      font-size: 0.95rem;
+      line-height: 1.75;
+      margin-bottom: 16px;
+    }
+
+    /* What We Do / Disciplines */
+    .services-section {
+      padding: 110px 0;
+      border-bottom: 1px solid var(--border-dark);
+    }
+
+    .center-header {
+      text-align: center;
+      max-width: 720px;
+      margin: 0 auto 64px;
+    }
+
+    .disciplines-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 48px 40px;
+    }
+
+    .discipline-item svg {
+      width: 28px;
+      height: 28px;
+      stroke: var(--accent-red);
+      margin-bottom: 16px;
+    }
+
+    .discipline-item h3 {
+      font-size: 1.05rem;
+      font-weight: 700;
+      margin-bottom: 10px;
+      color: var(--text-light);
+    }
+
+    .discipline-item p {
+      font-size: 0.86rem;
+      line-height: 1.65;
+      color: var(--text-light-muted);
+    }
+
+    /* Investment / Pricing */
+    .pricing-section {
+      padding: 110px 0;
+    }
+
+    .pricing-cards-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 24px;
+      margin-bottom: 44px;
+    }
+
+    .price-box {
+      background: var(--bg-dark-card);
+      border: 1px solid var(--border-dark);
+      padding: 38px 32px;
+      transition: border-color 0.3s;
+    }
+
+    .price-box:hover {
+      border-color: var(--accent-red);
+    }
+
+    .price-tag {
+      font-size: 0.65rem;
+      font-weight: 700;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--accent-red);
+      display: block;
+      margin-bottom: 12px;
+    }
+
+    .price-value {
+      font-size: 2.6rem;
+      font-weight: 800;
+      color: #fff;
+      line-height: 1.1;
+    }
+
+    .price-unit {
+      font-size: 0.78rem;
+      color: var(--text-light-muted);
+      display: block;
+      margin-bottom: 20px;
+    }
+
+    .price-box h4 {
+      font-size: 0.8rem;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+
+    .price-box p {
+      font-size: 0.86rem;
+      color: var(--text-light-muted);
+      line-height: 1.6;
+    }
+
+    .pricing-disclaimer {
+      text-align: center;
+      max-width: 780px;
+      margin: 0 auto 64px;
+      font-size: 0.84rem;
+      line-height: 1.7;
+      color: var(--text-light-muted);
+    }
+
+    .pricing-split-note {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 60px;
+      padding-top: 56px;
+      border-top: 1px solid var(--border-dark);
+    }
+
+    .pricing-split-note h3 {
+      font-size: 1.35rem;
+      font-weight: 700;
+      margin-bottom: 16px;
+    }
+
+    .pricing-split-note p {
+      font-size: 0.88rem;
+      line-height: 1.75;
+      color: var(--text-light-muted);
+      margin-bottom: 16px;
+    }
+
+    .highlight-red-text {
+      color: var(--accent-red) !important;
+      font-weight: 600;
+    }
+
+    .btn-outline-white {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      color: #fff;
+      padding: 14px 26px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 1.8px;
+      text-transform: uppercase;
+      text-decoration: none;
+      margin-top: 10px;
+      transition: all 0.25s;
+    }
+
+    .btn-outline-white:hover {
+      background: var(--accent-red);
+      border-color: var(--accent-red);
+    }
+
+    /* ================= 4. PROCESS SECTION (LIGHT CREAM) ================= */
+    .process-section {
+      background: var(--bg-cream);
+      padding: 110px 0;
+      border-top: 1px solid var(--border-light);
+    }
+
+    .process-cards {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 22px;
+      margin-top: 44px;
+    }
+
+    .process-card {
+      background: var(--bg-cream-light);
+      border: 1px solid var(--border-light);
+      padding: 34px 28px;
+      transition: transform 0.3s, border-color 0.3s;
+    }
+
+    .process-card:hover {
+      transform: translateY(-4px);
+      border-color: var(--accent-red);
+    }
+
+    .process-num {
+      font-size: 1.8rem;
+      font-weight: 800;
+      color: rgba(168, 50, 38, 0.45);
+      display: block;
+      margin-bottom: 16px;
+    }
+
+    .process-card h3 {
+      font-size: 1.02rem;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+
+    .process-card p {
+      font-size: 0.84rem;
+      line-height: 1.65;
+      color: var(--text-muted);
+    }
+
+    /* ================= 5. FOOTER ================= */
+    footer {
+      background: var(--bg-dark);
+      color: var(--text-light);
+      padding: 80px 0 36px;
+      border-top: 1px solid var(--border-dark);
+    }
+
+    .footer-grid {
+      display: grid;
+      grid-template-columns: 1.4fr 1.2fr 0.8fr;
+      gap: 48px;
+      padding-bottom: 56px;
+      border-bottom: 1px solid var(--border-dark);
+    }
+
+    .footer-col-title {
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--accent-red);
+      margin-bottom: 18px;
+      display: block;
+    }
+
+    .footer-contact-list {
+      list-style: none;
+      display: grid;
+      gap: 12px;
+      font-size: 0.86rem;
+      color: var(--text-light-muted);
+    }
+
+    .footer-nav-list {
+      list-style: none;
+      display: grid;
+      gap: 10px;
+    }
+
+    .footer-nav-list a {
+      text-decoration: none;
+      color: var(--text-light-muted);
+      font-size: 0.86rem;
+      transition: color 0.2s;
+    }
+
+    .footer-nav-list a:hover {
+      color: #fff;
+    }
+
+    .footer-bottom {
+      padding-top: 28px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.78rem;
+      color: var(--text-light-muted);
+    }
+
+    @media (max-width: 960px) {
+      .nav-links { display: none; }
+      .founder-grid,
+      .pricing-split-note,
+      .footer-grid { grid-template-columns: 1fr; }
+      .disciplines-grid,
+      .pricing-cards-grid { grid-template-columns: 1fr; }
+      .process-cards { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    @media (max-width: 600px) {
+      .process-cards { grid-template-columns: 1fr; }
+      .slide-card { flex: 0 0 270px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ================= FIXED 3D CANVAS ================= -->
+  <canvas id="bg-3d-canvas"></canvas>
+
+  <!-- ================= HEADER ================= -->
+  <header>
+    <div class="nav-container">
+      <a href="#" class="brand">
+        <div class="brand-icon">M</div>
+        <div class="brand-text">
+          <strong>YOUR BRAND</strong>
+          <span>Developers</span>
+        </div>
+      </a>
+
+      <ul class="nav-links">
+        <li><a href="#about">Studio</a></li>
+        <li><a href="#work">Our Work</a></li>
+        <li><a href="#services">Services</a></li>
+        <li><a href="#pricing">Pricing</a></li>
+        <li><a href="#process">Process</a></li>
+      </ul>
+
+      <a href="#contact" class="btn-inquire">○ Inquire</a>
+    </div>
+  </header>
+
+  <!-- ================= FOREGROUND SCROLLING CONTENT ================= -->
+  <div class="scroll-content-wrapper">
+
+    <!-- 1. HERO SECTION -->
+    <section class="hero-section" id="home">
+      <div class="hero-content">
+        <span class="eyebrow">Precision. Passion. Perfection.</span>
+        <h1 class="hero-title">
+          Building Tomorrow's
+          <span>Heritage</span>
+        </h1>
+        <p class="hero-subtitle">
+          Civil engineers, architects and interior specialists delivering residential, commercial and government projects across Delhi NCR — from concept to handover.
+        </p>
+        <div class="hero-actions">
+          <a href="#work" class="btn-dark">View Our Work →</a>
+          <a href="#contact" class="btn-light">○ Start a Project</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. FROSTED GLASS CARD (#about) -->
+    <section class="about-glass-stage" id="about">
+      <div class="glass-card">
+        <span class="eyebrow">Who We Are</span>
+        <h2>
+          A Tradition of
+          <span>Unrivaled Quality</span>
+        </h2>
+        <p>
+          Every project begins with a clear vision and is brought to life through thoughtful planning, precision and craftsmanship. From contemporary residences and commercial spaces to bespoke interiors, we create environments that are functional, timeless and tailored to each client.
+        </p>
+        <ul class="glass-list">
+          <li>Building maps & authority approvals</li>
+          <li>Bespoke architectural design & execution</li>
+          <li>Transparent, client-centric project management</li>
+          <li>Premium materials & meticulous craftsmanship</li>
+          <li>Turnkey delivery — concept to handover</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- 3. BUILT ACROSS SECTORS (4 AUTO-SCROLLING CAROUSELS) -->
+    <section id="work" class="work-section">
+      <div class="container">
+        <span class="eyebrow">Selected Work</span>
+        <h2 class="section-title-lg">Built Across <span>Sectors</span></h2>
+        <p class="section-desc">
+          Turnkey villas, interiors and public works across Delhi NCR, Lucknow, Meerut, Mumbai and Hyderabad. Hover over any project to pause and inspect.
+        </p>
+      </div>
+
+      <!-- SECTOR 1: BESPOKE VILLA DEVELOPMENT -->
+      <div class="sector-block">
+        <div class="container sector-header">
+          <h3>Bespoke Villa Development</h3>
+          <p>Ground-up villas and farmhouses delivered turnkey — architecture, structure, services and interiors under one contract, from Greater Noida and Meerut to Lucknow and Hyderabad.</p>
+        </div>
+        <div class="carousel-wrapper">
+          <button class="carousel-arrow prev" onclick="manualSlide(this, -340)">‹</button>
+          <button class="carousel-arrow next" onclick="manualSlide(this, 340)">›</button>
+          <div class="carousel-track auto-scroll-track">
+            <div class="slide-card">
+              <div class="slide-img-box">
+                <span class="img-badge-num">2</span>
+                <img src="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=700&q=80" alt="Turnkey Villa">
+                <div class="view-project-overlay">View Project →</div>
+              </div>
+              <h4>Turnkey Villa</h4>
+              <span class="loc">Gamma II, Greater Noida</span>
+            </div>
+            <div class="slide-card">
+              <div class="slide-img-box">
+                <span class="img-badge-num">2</span>
+                <img src="https://images.unsplash.com/photo-1613490493576-7fde63acd811?auto=format&fit=crop&w=700&q=80" alt="Luxury Villa">
+                <div class="view-project-overlay">View Project →</div>
+              </div>
+              <h4>Luxury Villa</h4>
+              <span class="loc">Beta II, Greater Noida</span>
+            </div>
+            <div class="slide-card">
+              <div class="slide-img-box">
+                <span class="img-badge-num">2</span>
+                <img src="https://images.unsplash.com/photo-1512917774080-9991f1c4c750?auto=format&fit=crop&w=700&q=80" alt="Classical Villa">
+                <div class="view-project-overlay">View Project →</div>
+              </div>
+              <h4>Luxury Villa</h4>
+              <span class="loc">Greencity Dukes County, Hyderabad</span>
+            </div>
+            <div class="slide-card">
+              <div class="slide-img-box">
+                <span class="img-badge-num">4</span>
+                <img src="https://images.unsplash.com/photo-1541888946425-d81bb19240f5?auto=format&fit=crop&w=700&q=80" alt="Courtyard Villa">
+                <div class="view-project-overlay">View Project →</div>
+              </div>
+              <h4>Courtyard Villa</h4>
+              <span class="loc">Phi III, Greater Noida</span>
+            </div>
+            <div class="slide-card">
+              <div class="slide-img-box">
+                <span class="img-badge-num">3</span>
+                <img src="https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&w=700&q=80" alt="Urban Villa">
+                <div class="view-project-overlay">View Project →</div>
+              </div>
+              <h4>Urban Villa</h4>
+              <span class="loc">Sector 40, Noida</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SECTOR 2: INTERIOR - RESIDENTIAL -->
+      <div class="sector-block">
+        <div class="container sector-header">
+          <span class="sector-sub-eyebrow">Interior</span>
+          <h3>Residential</h3>
+          <p>Apartment and duplex interiors delivered across Delhi NCR and Lucknow.</p>
+        </div>
+        <div class="carousel-wrapper">
+          <button class="carousel-arrow prev" onclick="manualSlide(this, -340)">‹</button>
+          <button class="carousel-arrow next" onclick="manualSlide(this, 340)">›</button>
+          <div class="carousel-track auto-scroll-track">
+            <div class="slide-card">
+              <div class="slide-img-box">
+                <span class="img-badge-num">3</span>
+                <img src="https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?auto=format&fit=crop&w=700&q=80" alt="Living Room">
+                <div class="view-project-overlay">View Project →</div>
+              </div>
+              <h4>Luxury Residential Interiors</h4>
+              <span class="loc">Star Court, Jaypee Greens</span>
+            </div>
+            <div class="slide-card">
+              <div class="slide-img-box">
+                <span class="img-badge-num">3</span>
+                <img src="https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=700&q=80" alt="Quiet Contemporary">
+                <div class="view-project-overlay">View Project →</div>
+              </div>
+              <h4>The Quiet Contemporary</h4>
+              <span class="loc">Tata Eureka Park, Sector 150, Noida</span>
+            </div>
+            <div class="slide-card">
+              <div class="slide-img-box">
+                <span class="img-badge-num">3</span>
+                <img src="https://images.unsplash.com/photo-1556911220-bff31c812dba?auto=format&fit=crop&w=700&q=80" alt="Modular Kitchen">
+                <div class="view-project-overlay">View Project →</div>
+              </div>
+              <h4>Contemporary Luxe</h4>
+              <span class="loc">ATS Dolce, Greater Noida</span>
+            </div>
+            <div class="slide-card">
+              <div class="slide-img-box">
+                <span class="img-badge-num">3</span>
+                <img src="https://images.unsplash.com/photo-1616486338812-3dadae4b4ace?auto=format&fit=crop&w=700&q=80" alt="Timeless Elegance">
+                <div class="view-project-overlay">View Project →</div>
+              </div>
+              <h4>Timeless Elegance</h4>
+              <span class="loc">Moon Court, Jaypee Greens</span>
+            </div>
+            <div class="slide-card">
+              <div class="slide-img-box">
+                <span class="img-badge-num">3</span>
+                <img src="https://images.unsplash.com/photo-1615529182904-14819c35db37?auto=format&fit=crop&w=700&q=80" alt="Urban Haven">
+                <div class="view-project-overlay">View Project →</div>
+              </div>
+              <h4>The Urban Haven</h4>
+              <span class="loc">Gaur Saundaryam, Greater Noida West</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SECTOR 3: INTERIOR - COMMERCIAL -->
+      <div class="sector-block">
+        <div class="container sector-header">
+          <span class="sector-sub-eyebrow">Interior</span>
+          <h3>Commercial</h3>
+          <p>Workspaces, sales centres and recreational interiors — from an 850 sq ft office to a 4,200 sq ft experience centre.</p>
+        </div>
+        <div class="carousel-wrapper">
+          <button class="carousel-arrow prev" onclick="manualSlide(this, -340)">‹</button>
+          <button class="carousel-arrow next" onclick="manualSlide(this, 340)">›</button>
+          <div class="carousel-track auto-scroll-track">
+            <div class="slide-card">
+              <div class="slide-img-box">
+                <span class="img-badge-num">3</span>
+                <img src="https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=700&q=80" alt="Sales Office">
+                <div class="view-project-overlay">View Project →</div>
+              </div>
+              <h4>Luxury Sales Office</h4>
+              <span class="loc">Mumbai</span>
+            </div>
+            <div class="slide-card">
+              <div class="slide-img-box">
+                <span class="img-badge-num">4</span>
+                <img src="https://images.unsplash.com/photo-1497366811353-6870744d04b2?auto=format&fit=crop&w=700&q=80" alt="Corporate Office">
+                <div class="view-project-overlay">View Project →</div>
+              </div>
+              <h4>Corporate Office Interiors</h4>
+              <span class="loc">Gulshan 29, Noida</span>
+            </div>
+            <div class="slide-card">
+              <div class="slide-img-box">
+                <span class="img-badge-num">4</span>
+                <img src="https://images.unsplash.com/photo-1524758631624-e2822e304c36?auto=format&fit=crop&w=700&q=80" alt="Contemporary Workspace">
+                <div class="view-project-overlay">View Project →</div>
+              </div>
+              <h4>Contemporary Workspace</h4>
+              <span class="loc">ACE Capitol, Noida</span>
+            </div>
+            <div class="slide-card">
+              <div class="slide-img-box">
+                <span class="img-badge-num">3</span>
+                <img src="https://images.unsplash.com/photo-1517502884422-41eaead166d4?auto=format&fit=crop&w=700&q=80" alt="Recreational Hall">
+                <div class="view-project-overlay">View Project →</div>
+              </div>
+              <h4>Luxury Recreational Hall</h4>
+              <span class="loc">Greater Kailash 1, New Delhi</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SECTOR 4: GOVERNMENT CONTRACTS -->
+      <div class="sector-block" style="margin-bottom: 0;">
+        <div class="container sector-header">
+          <h3>Government Contracts</h3>
+          <p>Public works for government departments, Central Government PSUs and authorities — including UP Irrigation & Water Resources and UP PWD.</p>
+        </div>
+        <div class="carousel-wrapper">
+          <button class="carousel-arrow prev" onclick="manualSlide(this, -340)">‹</button>
+          <button class="carousel-arrow next" onclick="manualSlide(this, 340)">›</button>
+          <div class="carousel-track auto-scroll-track">
+            <div class="slide-card">
+              <div class="slide-img-box">
+                <span class="img-badge-num">4</span>
+                <img src="https://images.unsplash.com/photo-1545558014-8692077e9b5c?auto=format&fit=crop&w=700&q=80" alt="Bridges & Culverts">
+                <div class="view-project-overlay">View Project →</div>
+              </div>
+              <h4>Bridges & Culverts</h4>
+              <span class="loc">Uttar Pradesh</span>
+            </div>
+            <div class="slide-card">
+              <div class="slide-img-box">
+                <span class="img-badge-num">3</span>
+                <img src="https://images.unsplash.com/photo-1504307651254-35680f356dfd?auto=format&fit=crop&w=700&q=80" alt="Waterproofing">
+                <div class="view-project-overlay">View Project →</div>
+              </div>
+              <h4>Waterproofing & Rehabilitation</h4>
+              <span class="loc">Noida</span>
+            </div>
+            <div class="slide-card">
+              <div class="slide-img-box">
+                <span class="img-badge-num">5</span>
+                <img src="https://images.unsplash.com/photo-1503387762-592deb58ef4e?auto=format&fit=crop&w=700&q=80" alt="Building & Civil Works">
+                <div class="view-project-overlay">View Project →</div>
+              </div>
+              <h4>Building & Civil Works</h4>
+              <span class="loc">Uttar Pradesh</span>
+            </div>
+            <div class="slide-card">
+              <div class="slide-img-box">
+                <span class="img-badge-num">4</span>
+                <img src="https://images.unsplash.com/photo-1590486803833-1c5dc8ddd4c8?auto=format&fit=crop&w=700&q=80" alt="Sector Development">
+                <div class="view-project-overlay">View Project →</div>
+              </div>
+              <h4>Sector Development</h4>
+              <span class="loc">Uttar Pradesh</span>
+            </div>
+            <div class="slide-card">
+              <div class="slide-img-box">
+                <span class="img-badge-num">2</span>
+                <img src="https://images.unsplash.com/photo-1581094794329-c8112a89af12?auto=format&fit=crop&w=700&q=80" alt="Structural Retrofitting">
+                <div class="view-project-overlay">View Project →</div>
+              </div>
+              <h4>Structural Retrofitting</h4>
+              <span class="loc">Noida</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. DARK WRAPPER (FOUNDER + DISCIPLINES + PRICING) -->
+    <div class="dark-wrapper">
+
+      <!-- MEET THE FOUNDER -->
+      <section class="founder-section">
+        <div class="container">
+          <div class="founder-grid">
+            <div class="founder-photo-frame">
+              <img src="https://images.unsplash.com/photo-1560250097-0b93528c311a?auto=format&fit=crop&w=600&q=80" alt="Founder Portrait">
+            </div>
+            <div class="founder-info">
+              <span class="eyebrow">Meet The Founder</span>
+              <h2>Your Founder Name</h2>
+              <span class="founder-role">B.E. Civil · Founder, MAPS Developers & Constructions</span>
+              <p>
+                A civil engineer with a strong foundation in project execution and construction management. We deliver high-quality residential, commercial and interior construction, alongside government infrastructure and public works through competitive tenders.
+              </p>
+              <p>
+                With experience spanning residential villas, commercial spaces, institutional projects and government works, we bring a practical, engineering-driven approach to every project.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- WHAT WE DO (#services) -->
+      <section id="services" class="services-section">
+        <div class="container">
+          <div class="center-header">
+            <span class="eyebrow">Our Disciplines</span>
+            <h2 class="section-title-lg" style="color: #fff;">What We Do</h2>
+          </div>
+
+          <div class="disciplines-grid">
+            <div class="discipline-item">
+              <svg viewBox="0 0 24 24" fill="none" stroke-width="1.6"><rect x="4" y="3" width="16" height="18" rx="1"/><path d="M9 7h2M13 7h2M9 11h2M13 11h2M9 15h6"/></svg>
+              <h3>Residential & Commercial Construction</h3>
+              <p>Ground-up delivery of homes, apartments and commercial buildings.</p>
+            </div>
+
+            <div class="discipline-item">
+              <svg viewBox="0 0 24 24" fill="none" stroke-width="1.6"><path d="M3 21L21 3M14 4l6 6M4 14l6 6"/></svg>
+              <h3>Modern Architecture & Structural Design</h3>
+              <p>Contemporary design backed by sound structural engineering.</p>
+            </div>
+
+            <div class="discipline-item">
+              <svg viewBox="0 0 24 24" fill="none" stroke-width="1.6"><path d="M4 11V8a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v3"/><path d="M2 11h20v5a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-5z"/></svg>
+              <h3>Luxury Interiors & Smart Homes</h3>
+              <p>Fine interiors and intelligent systems, detailed end to end.</p>
+            </div>
+
+            <div class="discipline-item">
+              <svg viewBox="0 0 24 24" fill="none" stroke-width="1.6"><circle cx="8" cy="15" r="4"/><path d="M10.8 12.2L19 4M16 4h3v3"/></svg>
+              <h3>Turnkey Projects</h3>
+              <p>A single point of accountability from concept to completion.</p>
+            </div>
+
+            <div class="discipline-item">
+              <svg viewBox="0 0 24 24" fill="none" stroke-width="1.6"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2V6z"/><path d="M9 4v14M15 6v14"/></svg>
+              <h3>Building Maps & Authority Approvals</h3>
+              <p>Drawings, sanctions and liaison with the relevant authorities.</p>
+            </div>
+
+            <div class="discipline-item">
+              <svg viewBox="0 0 24 24" fill="none" stroke-width="1.6"><rect x="5" y="3" width="14" height="18" rx="1"/><path d="M9 7h6M9 11h6M9 15h4"/></svg>
+              <h3>Planning & Cost Estimation</h3>
+              <p>Engineering, project planning and transparent cost estimation.</p>
+            </div>
+
+            <div class="discipline-item">
+              <svg viewBox="0 0 24 24" fill="none" stroke-width="1.6"><path d="M3 18h18M5 18V9a7 7 0 0 1 14 0v9"/><path d="M12 2v4"/></svg>
+              <h3>Retrofitting & Strengthening</h3>
+              <p>Assessment and strengthening of existing civil structures.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- PRICING / INVESTMENT (#pricing) -->
+      <section id="pricing" class="pricing-section">
+        <div class="container">
+          <div class="center-header">
+            <span class="eyebrow">Investment</span>
+            <h2 class="section-title-lg" style="color: #fff;">Construction, Priced Around <span>Your Requirements</span></h2>
+            <p style="color: var(--text-light-muted); font-size: 0.92rem; line-height: 1.7; margin-top: 14px;">
+              Every home is different. So why should every home have the same construction package? We believe construction should begin with understanding your requirements — not with forcing you into a fixed package.
+            </p>
+          </div>
+
+          <div class="pricing-cards-grid">
+            <div class="price-box">
+              <span class="price-tag">From</span>
+              <div class="price-value">₹1,400</div>
+              <span class="price-unit">per sq.ft.</span>
+              <h4>Structural Build</h4>
+              <p>A professionally engineered structural build.</p>
+            </div>
+
+            <div class="price-box">
+              <span class="price-tag">From Approx.</span>
+              <div class="price-value">₹2,500</div>
+              <span class="price-unit">per sq.ft.</span>
+              <h4>Finished Residence</h4>
+              <p>A complete, finished residence ready to move into.</p>
+            </div>
+
+            <div class="price-box">
+              <span class="price-tag">Up To</span>
+              <div class="price-value">₹4,200</div>
+              <span class="price-unit">per sq.ft.</span>
+              <h4>Bespoke Specification</h4>
+              <p>Where design, materials, finishes and fixtures are fully bespoke.</p>
+            </div>
+          </div>
+
+          <p class="pricing-disclaimer">
+            These are not rigid packages. They are starting points around which we customise your project. You choose the level of specification that works for you — from a strong, well-engineered structure to a fully finished residence with premium materials. Every project is assessed individually, so you pay for what you actually need rather than for a standardised package designed for everyone.
+          </p>
+
+          <div class="pricing-split-note">
+            <div>
+              <h3>More Than Just a ₹/sq.ft. Rate</h3>
+              <p>We may not always be the lowest quote — and that is intentional. Building a home is not simply about finding the lowest construction rate. It is about proper engineering, quality execution, material selection, site supervision, coordination and accountability throughout the project.</p>
+              <p>You don't have to manage multiple contractors, chase vendors, negotiate every small requirement or constantly worry about what has — or hasn't — been included. We take responsibility under one professionally managed scope.</p>
+            </div>
+            <div>
+              <h3>Your Home. Your Specifications. Your Budget.</h3>
+              <p>Whether you have a defined budget, a particular architectural vision or specific material preferences, our team works with you to customise the scope accordingly.</p>
+              <p class="highlight-red-text">One team. One point of responsibility. One clearly defined scope.</p>
+              <p>Our objective is simple: to make building your home more predictable, transparent and hassle-free — without compromising on engineering or execution.</p>
+              <a href="#contact" class="btn-outline-white">○ Get a Tailored Estimate</a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </div>
+
+    <!-- 5. A PROCESS BUILT ON CLARITY (#process) -->
+    <section id="process" class="process-section">
+      <div class="container">
+        <span class="eyebrow">How We Work</span>
+        <h2 class="section-title-lg">A Process Built on <span>Clarity</span></h2>
+
+        <div class="process-cards">
+          <div class="process-card">
+            <span class="process-num">01</span>
+            <h3>Consultation & Vision Planning</h3>
+            <p>We listen first — understanding how you live or work, your budget and your timeline.</p>
+          </div>
+          <div class="process-card">
+            <span class="process-num">02</span>
+            <h3>Design Concept & Moodboard</h3>
+            <p>Themes, materials and palettes are set before a single line is drawn in detail.</p>
+          </div>
+          <div class="process-card">
+            <span class="process-num">03</span>
+            <h3>Detailed Design & 3D Visualisation</h3>
+            <p>Working drawings and 3D views so you see the finished space before we build it.</p>
+          </div>
+          <div class="process-card">
+            <span class="process-num">04</span>
+            <h3>Project Execution & Styling</h3>
+            <p>In-house execution, quality checks and final styling through to handover.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. FOOTER (#contact) -->
+    <footer id="contact">
+      <div class="container">
+        <div class="footer-grid">
+          <div>
+            <a href="#" class="brand" style="margin-bottom: 16px;">
+              <div class="brand-icon">M</div>
+              <div class="brand-text">
+                <strong style="color: #fff;">YOUR BRAND</strong>
+              </div>
+            </a>
+            <p style="color: var(--text-light-muted); font-size: 0.86rem; line-height: 1.7; max-width: 320px;">
+              Precision. Passion. Perfection. Delivering residential, commercial and interior projects across Delhi NCR.
+            </p>
+          </div>
+
+          <div>
+            <span class="footer-col-title">Direct Inquiries</span>
+            <ul class="footer-contact-list">
+              <li>✉ contact@yourdomain.in</li>
+              <li>✆ +91 98765 43210</li>
+              <li>⌖ B-04, Upper Ground Floor, Alpha II Commercial Belt, Greater Noida, UP 201310</li>
+            </ul>
+            <a href="#contact" class="btn-outline-white" style="margin-top: 20px; padding: 10px 18px;">↓ Save Contact Card</a>
+          </div>
+
+          <div>
+            <span class="footer-col-title">Navigation</span>
+            <ul class="footer-nav-list">
+              <li><a href="#about">Studio</a></li>
+              <li><a href="#work">Our Work</a></li>
+              <li><a href="#services">Services</a></li>
+              <li><a href="#pricing">Pricing</a></li>
+              <li><a href="#process">Process</a></li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="footer-bottom">
+          <span>© 2026 YOUR STUDIO. All rights reserved.</span>
+          <span>Crafted with Precision</span>
+        </div>
+      </div>
+    </footer>
+
+  </div>
+
+  <!-- ================= JAVASCRIPT: 3D SCENE + AUTO-SCROLLING CAROUSELS ================= -->
+  <script>
+    /* -----------------------------------------------------------
+       PART A: AUTO-SCROLLING CAROUSELS (PAUSE ON HOVER + RESUME)
+       ----------------------------------------------------------- */
+    document.querySelectorAll('.auto-scroll-track').forEach((track, index) => {
+      // Seamless infinite loop ke liye cards ko clone karein
+      const originalCards = Array.from(track.children);
+      originalCards.forEach(card => {
+        const clone = card.cloneNode(true);
+        track.appendChild(clone);
+      });
+
+      let isPaused = false;
+      const speed = index % 2 === 0 ? 0.75 : 0.6; // Smooth gentle speed
+
+      // Kisi bhi image card par mouse aate hi scroll ruk jaye
+      track.querySelectorAll('.slide-card').forEach(card => {
+        card.addEventListener('mouseenter', () => {
+          isPaused = true;
+        });
+        card.addEventListener('mouseleave', () => {
+          isPaused = false;
+        });
+      });
+
+      function stepScroll() {
+        if (!isPaused) {
+          track.scrollLeft += speed;
+          // Halfway par reset for infinite seamless loop
+          if (track.scrollLeft >= track.scrollWidth / 2) {
+            track.scrollLeft = 0;
+          }
+        }
+        requestAnimationFrame(stepScroll);
+      }
+
+      requestAnimationFrame(stepScroll);
+    });
+
+    // Left / Right Arrow Manual Scroll Button
+    function manualSlide(btn, offset) {
+      const track = btn.parentElement.querySelector('.carousel-track');
+      track.scrollBy({ left: offset, behavior: 'smooth' });
+    }
+
+    /* -----------------------------------------------------------
+       PART B: THREE.JS SCROLL-LINKED 3D BACKGROUND
+       ----------------------------------------------------------- */
+    const canvas = document.getElementById('bg-3d-canvas');
+    const aboutStage = document.getElementById('about');
+
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color('#F4EFE6');
+    scene.fog = new THREE.Fog('#F4EFE6', 18, 52);
+
+    const camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.1, 100);
+    camera.position.set(0, 4.2, 22);
+
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+    const ambientLight = new THREE.AmbientLight('#FFFDF9', 0.75);
+    scene.add(ambientLight);
+
+    const sunLight = new THREE.DirectionalLight('#FFEAD0', 0.95);
+    sunLight.position.set(16, 22, 14);
+    sunLight.castShadow = true;
+    sunLight.shadow.mapSize.width = 2048;
+    sunLight.shadow.mapSize.height = 2048;
+    const d = 22;
+    sunLight.shadow.camera.left = -d;
+    sunLight.shadow.camera.right = d;
+    sunLight.shadow.camera.top = d;
+    sunLight.shadow.camera.bottom = -d;
+    scene.add(sunLight);
+
+    const ground = new THREE.Mesh(
+      new THREE.PlaneGeometry(120, 120),
+      new THREE.MeshStandardMaterial({ color: '#E8DEC8', roughness: 0.9 })
+    );
+    ground.rotation.x = -Math.PI / 2;
+    ground.receiveShadow = true;
+    scene.add(ground);
+
+    const gridHelper = new THREE.GridHelper(80, 40, '#CBBFA8', '#D8CEBA');
+    gridHelper.position.y = 0.01;
+    scene.add(gridHelper);
+
+    const stoneMat = new THREE.MeshStandardMaterial({ color: '#DFD6C5', roughness: 0.7 });
+    const glassMat = new THREE.MeshStandardMaterial({ color: '#2B2B29', roughness: 0.2, metalness: 0.5 });
+    const redBeamMat = new THREE.MeshStandardMaterial({ color: '#8C2D23', roughness: 0.5 });
+    const treeMat = new THREE.MeshStandardMaterial({ color: '#2C4227', roughness: 0.85 });
+
+    const centerBuildingGroup = new THREE.Group();
+    const slabs = [];
+    for (let i = 0; i < 4; i++) {
+      const slab = new THREE.Mesh(new THREE.BoxGeometry(7.5, 0.35, 5.5), stoneMat);
+      slab.position.y = 0.6 + i * 2.1;
+      slab.castShadow = true;
+      slab.receiveShadow = true;
+      centerBuildingGroup.add(slab);
+      slabs.push(slab);
+    }
+
+    const coreCol = new THREE.Mesh(new THREE.BoxGeometry(0.9, 9.5, 0.9), redBeamMat);
+    coreCol.position.set(0, 4.7, 0);
+    coreCol.castShadow = true;
+    centerBuildingGroup.add(coreCol);
+    scene.add(centerBuildingGroup);
+
+    function createTower(x, z, w, h, d) {
+      const group = new THREE.Group();
+      const body = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), stoneMat);
+      body.position.y = h / 2;
+      body.castShadow = true;
+      body.receiveShadow = true;
+
+      const windowStrip = new THREE.Mesh(new THREE.BoxGeometry(w * 0.45, h * 0.85, d + 0.08), glassMat);
+      windowStrip.position.y = h / 2;
+
+      group.add(body, windowStrip);
+      group.position.set(x, 0, z);
+      scene.add(group);
+      return group;
+    }
+
+    const towerLeft1 = createTower(-8.5, 4, 2.4, 9.5, 2.4);
+    const towerLeft2 = createTower(-5.2, -3, 2.8, 11, 2.8);
+    const towerRight1 = createTower(8.5, 3, 2.6, 10, 2.6);
+    const towerRight2 = createTower(5.5, -4, 3.0, 12, 3.0);
+
+    function createTree(x, z, scale = 1) {
+      const tree = new THREE.Group();
+      const cone = new THREE.Mesh(new THREE.ConeGeometry(0.85 * scale, 2.4 * scale, 6), treeMat);
+      cone.position.y = 1.4 * scale;
+      cone.castShadow = true;
+
+      const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.12 * scale, 0.15 * scale, 0.6 * scale), redBeamMat);
+      trunk.position.y = 0.3 * scale;
+
+      tree.add(cone, trunk);
+      tree.position.set(x, 0, z);
+      scene.add(tree);
+      return tree;
+    }
+
+    createTree(-9.5, 8.5, 1.1);
+    createTree(-7.6, 9.2, 0.95);
+    createTree(-5.8, 8.8, 0.75);
+    createTree(7.8, 8.8, 0.85);
+    createTree(9.4, 8.2, 1.15);
+    createTree(9.8, 9.6, 0.75);
+
+    let targetProgress = 0;
+    let currentProgress = 0;
+
+    function updateScrollProgress() {
+      const maxScroll = aboutStage.offsetTop + aboutStage.offsetHeight * 0.6;
+      targetProgress = Math.max(0, Math.min(1, window.scrollY / maxScroll));
+    }
+
+    window.addEventListener('scroll', updateScrollProgress, { passive: true });
+    updateScrollProgress();
+
+    function animate() {
+      requestAnimationFrame(animate);
+
+      currentProgress += (targetProgress - currentProgress) * 0.08;
+
+      camera.position.z = 22 - currentProgress * 11.5;
+      camera.position.y = 4.2 + currentProgress * 1.8;
+      camera.position.x = Math.sin(currentProgress * Math.PI * 1.2) * 2.2;
+      camera.lookAt(0, 3.6 + currentProgress * 1.0, 0);
+
+      centerBuildingGroup.rotation.y = currentProgress * 0.55;
+      slabs.forEach((slab, idx) => {
+        const baseHeight = 0.6 + idx * 2.1;
+        slab.position.y = baseHeight + currentProgress * (idx * 0.45);
+      });
+
+      towerLeft1.position.z = 4 + currentProgress * 3.5;
+      towerRight1.position.z = 3 + currentProgress * 3.5;
+
+      renderer.render(scene, camera);
+    }
+
+    animate();
+
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+  </script>
+</body>
+</html>
